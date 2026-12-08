@@ -1,240 +1,323 @@
+from datetime import datetime
 import hmac
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
 
 from core.dados import ler_inscricoes
-from core.perguntas import montar_respostas_score
-from score import calcular_score
 
-AREAS = ["RH", "Projetos", "Training", "Marketing"]
+AREAS = ["RH", "Projetos", "Marketing", "Training"]
+
+MAPA_COLUNAS_AREA = {
+    "RH": "Pontos_RH",
+    "Projetos": "Pontos_Projetos",
+    "Marketing": "Pontos_Marketing",
+    "Training": "Pontos_Training",
+}
+
+LOGO_DS_SVG = """
+<div style="display:flex; justify-content:center; margin-bottom:0.75rem;">
+  <div style="
+    width:46px; height:46px; border-radius:8px; background-color:#FED531;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:18px; color:#1A1A1A; border:2px solid #1A1A1A;
+  ">DS</div>
+</div>
+"""
+
+st.markdown(
+    """
+    <style>
+    h1 { color: #1A1A1A !important; font-weight: 800 !important; }
+    h2, h3 { color: #0C6980 !important; }
+    [data-testid="stMetric"] {
+        background-color: #F8F9FB;
+        border: 1px solid #E6E9EF;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+    }
+    [data-testid="stMetricLabel"] { color: #6B7280 !important; }
+    [data-testid="stMetricValue"] {
+        color: #0C6980 !important;
+        font-weight: 800 !important;
+        font-size: 1.75rem !important;
+    }
+    button[kind="primaryFormSubmit"], button[kind="primary"] {
+        background-color: #FED531 !important;
+        color: #1A1A1A !important;
+        border: none !important;
+        font-weight: 700 !important;
+    }
+    button[kind="primaryFormSubmit"]:hover, button[kind="primary"]:hover {
+        background-color: #FFE684 !important;
+        color: #1A1A1A !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
-def verificar_autenticacao() -> bool:
-    if st.session_state.get("autenticado", False):
+def verificar_login() -> bool:
+    """Mostra a tela de login se o usuario ainda nao estiver logado."""
+    if "logado" not in st.session_state:
+        st.session_state["logado"] = False
+
+    if st.session_state["logado"]:
         return True
 
-    st.title("Acesso Restrito — Painel do Processo Seletivo")
+    st.markdown(
+        '<h1 style="text-align: center;">Painel do RH</h1>',
+        unsafe_allow_html=True,
+    )
 
     try:
-        senha_correta = str(st.secrets["painel_senha"])
+        senha_correta = str(st.secrets["senha_rh"])
     except Exception:
-        st.error(
-            "Arquivo `.streamlit/secrets.toml` não encontrado ou sem a chave `painel_senha` na raiz do projeto."
-        )
+        st.error("Chave `senha_rh` nao encontrada em `.streamlit/secrets.toml`.")
         st.stop()
 
-    with st.form("form_login"):
-        senha_digitada = st.text_input("Digite a senha de acesso:", type="password")
-        entrar = st.form_submit_button("Entrar", type="primary")
+    _, coluna_centro, _ = st.columns([1.3, 1.4, 1.3])
+    with coluna_centro:
+        with st.container(border=True):
+            st.markdown(LOGO_DS_SVG, unsafe_allow_html=True)
+            with st.form("form_login_rh", border=False):
+                senha_digitada = st.text_input(
+                    "Senha do RH",
+                    type="password",
+                    placeholder="Digite a senha",
+                )
+                entrou = st.form_submit_button("Entrar", type="primary", width="stretch")
 
-    if entrar:
-        if hmac.compare_digest(senha_digitada, senha_correta):
-            st.session_state["autenticado"] = True
-            st.rerun()
-        else:
-            st.error("Senha incorreta. Tente novamente.")
+            st.caption("Acesso restrito à diretoria de RH. A senha fica em st.secrets, nunca no código.")
+
+            if entrou:
+                if hmac.compare_digest(senha_digitada, senha_correta):
+                    st.session_state["logado"] = True
+                    st.rerun()
+                else:
+                    st.error("Senha incorreta. Tente novamente.")
 
     return False
 
 
-def carregar_dados(arquivo_upload) -> pd.DataFrame:
-    """Lê o CSV enviado por upload ou busca os dados da planilha via ler_inscricoes()."""
-    if arquivo_upload is not None:
-        return pd.read_csv(arquivo_upload)
+@st.cache_data(ttl=60, show_spinner=False)
+def carregar_inscricoes() -> pd.DataFrame:
+    """Busca as inscricoes do Google Sheets e guarda em cache por 60 segundos."""
     return ler_inscricoes()
 
 
-def garantir_pontuacoes(df: pd.DataFrame) -> pd.DataFrame:
-    """Converte as pontuações vindas da planilha para numérico ou calcula via calcular_score."""
-    df_calc = df.copy()
-    colunas_score = ["Pontos_RH", "Pontos_Projetos", "Pontos_Training", "Pontos_Marketing"]
-
-    if all(col in df_calc.columns for col in colunas_score):
-        for col in colunas_score:
-            df_calc[col] = pd.to_numeric(df_calc[col], errors="coerce").fillna(0)
-        if "Fit_Pontos" in df_calc.columns:
-            df_calc["Fit_Pontos"] = pd.to_numeric(df_calc["Fit_Pontos"], errors="coerce").fillna(0)
-        if "Area_Sugerida" not in df_calc.columns:
-            mapa_nomes = {
-                "Pontos_RH": "RH",
-                "Pontos_Projetos": "Projetos",
-                "Pontos_Training": "Training",
-                "Pontos_Marketing": "Marketing",
-            }
-            df_calc["Area_Sugerida"] = df_calc[colunas_score].idxmax(axis=1).map(mapa_nomes)
-        return df_calc
-
-    # Fallback: calcula via calcular_score() se o CSV enviado não tiver as colunas prontas
-    resultados = [
-        calcular_score(montar_respostas_score(row.to_dict())) for _, row in df_calc.iterrows()
-    ]
-
-    df_calc["Pontos_RH"] = [r["pontos"]["rh"] for r in resultados]
-    df_calc["Pontos_Projetos"] = [r["pontos"]["projetos"] for r in resultados]
-    df_calc["Pontos_Training"] = [r["pontos"]["training"] for r in resultados]
-    df_calc["Pontos_Marketing"] = [r["pontos"]["marketing"] for r in resultados]
-    df_calc["Area_Sugerida"] = [r["area_sugerida"] or "Indefinida" for r in resultados]
-    df_calc["Fit_Valores"] = ["Sim" if r["fit"] else "Não" for r in resultados]
-    df_calc["Fit_Pontos"] = [r["fit_pontos"] for r in resultados]
-    return df_calc
+def obter_score_area_sugerida(linha: pd.Series) -> float:
+    """Devolve a pontuacao da area sugerida daquela linha."""
+    area = str(linha.get("Area_Sugerida", "")).strip()
+    coluna = MAPA_COLUNAS_AREA.get(area)
+    if coluna and coluna in linha:
+        return float(linha[coluna])
+    return 0.0
 
 
-# --- BLOQUEIO POR SENHA ---
-if not verificar_autenticacao():
-    st.stop()
+def preparar_dados(df_bruto: pd.DataFrame) -> pd.DataFrame:
+    """Padroniza colunas numericas, numero da inscricao e score da area sugerida."""
+    tabela = df_bruto.copy()
+    tabela["numero"] = [f"#{i:03d}" for i in range(1, len(tabela) + 1)]
 
-# --- BARRA LATERAL ---
+    for coluna in MAPA_COLUNAS_AREA.values():
+        if coluna not in tabela.columns:
+            tabela[coluna] = 0
+        tabela[coluna] = pd.to_numeric(tabela[coluna], errors="coerce").fillna(0)
+
+    for coluna_texto in ["nome", "curso", "Fit_Valores", "Area_Sugerida", "data_inscricao"]:
+        if coluna_texto not in tabela.columns:
+            tabela[coluna_texto] = ""
+        tabela[coluna_texto] = tabela[coluna_texto].fillna("").astype(str).str.strip()
+
+    tabela["score_area_sugerida"] = tabela.apply(obter_score_area_sugerida, axis=1)
+    return tabela
+
+
+def formatar_ultima_inscricao(tabela: pd.DataFrame) -> str:
+    """Formata a data/hora da inscricao mais recente."""
+    if tabela.empty or "data_inscricao" not in tabela.columns:
+        return "-"
+
+    serie = tabela["data_inscricao"]
+    datas = pd.to_datetime(serie, format="%Y-%m-%d %H:%M:%S", errors="coerce").dropna()
+    if datas.empty:
+        datas = pd.to_datetime(serie, format="%d/%m/%Y %H:%M:%S", errors="coerce").dropna()
+    if datas.empty:
+        datas = pd.to_datetime(serie, dayfirst=True, errors="coerce").dropna()
+    if datas.empty:
+        return "-"
+
+    mais_recente = datas.max()
+    if mais_recente.date() == datetime.now().date():
+        return mais_recente.strftime("hoje %H:%M")
+    return mais_recente.strftime("%d/%m %H:%M")
+
+
+def filtrar_e_ordenar(
+    tabela: pd.DataFrame,
+    area_escolhida: str,
+    fit_escolhido: str,
+    curso_escolhido: str,
+    ordem_escolhida: str,
+) -> pd.DataFrame:
+    """Aplica os 4 filtros e ordena a tabela conforme escolha do RH."""
+    filtrada = tabela.copy()
+
+    if area_escolhida != "Todas":
+        filtrada = filtrada[filtrada["Area_Sugerida"] == area_escolhida]
+
+    if fit_escolhido != "Todos":
+        filtrada = filtrada[filtrada["Fit_Valores"] == fit_escolhido]
+
+    if curso_escolhido != "Todos":
+        filtrada = filtrada[filtrada["curso"] == curso_escolhido]
+
+    mapa_ordenacao = {
+        "Score da área sugerida": "score_area_sugerida",
+        "RH": "Pontos_RH",
+        "Projetos": "Pontos_Projetos",
+        "Marketing": "Pontos_Marketing",
+        "Training": "Pontos_Training",
+        "Mais recentes": "numero",
+    }
+    coluna_ordem = mapa_ordenacao.get(ordem_escolhida, "score_area_sugerida")
+    return filtrada.sort_values(by=[coluna_ordem, "numero"], ascending=[False, False])
+
+
+def destacar_area_sugerida(valor: object) -> str:
+    """Aplica destaque amarelo claro (#FFE684) na coluna de area sugerida."""
+    if str(valor).strip() in AREAS:
+        return "background-color: #FFE684; color: #1A1A1A; font-weight: 600;"
+    return ""
+
+
+def destacar_fit(valor: object) -> str:
+    """Destaca Sim em verde e Nao em vermelho."""
+    texto = str(valor).strip()
+    if texto == "Sim":
+        return "color: #1B7F4B; font-weight: 600;"
+    if texto == "Não":
+        return "color: #C62828; font-weight: 600;"
+    return ""
+
+
 with st.sidebar:
-    st.header("Configurações do Painel")
+    st.caption("Área de RH - v1.0")
+    if st.session_state.get("logado"):
+        if st.button("Sair do painel", width="stretch"):
+            st.session_state["logado"] = False
+            st.rerun()
 
-    arquivo_upload = st.file_uploader(
-        "Carregar arquivo CSV (opcional)",
-        type=["csv"],
-        help="Se nenhum arquivo for enviado, o painel lê diretamente do Google Sheets.",
-    )
-
-    if st.button("Atualizar dados da planilha", use_container_width=True):
-        ler_inscricoes.clear()
-        st.rerun()
-
-    st.divider()
-    area_filtro = st.selectbox("Filtrar por Área", options=["Todas"] + AREAS)
-    fit_filtro = st.selectbox("Fit de valores", options=["Todos", "Sim", "Não"])
-
-    st.divider()
-    if st.button("Sair do Painel", use_container_width=True):
-        st.session_state["autenticado"] = False
-        st.rerun()
-
-# --- CORPO PRINCIPAL ---
-st.title("Painel de Avaliação — Processo Seletivo")
-
-try:
-    df_raw = carregar_dados(arquivo_upload)
-except Exception as erro:
-    st.error(f"Erro ao carregar inscrições: {erro}")
+if not verificar_login():
     st.stop()
 
-if df_raw is None or df_raw.empty:
+st.title("Painel do RH · Inscritos")
+
+# Carregamento dos dados via Google Sheets (ler_inscricoes)
+try:
+    df_bruto = carregar_inscricoes()
+except Exception as erro:
+    st.error(f"Não foi possível ler os dados do Google Sheets: {erro}")
+    usar_exemplo = st.checkbox("Visualizar com o CSV de exemplo local (apenas para testar o layout)")
+    if not usar_exemplo:
+        st.stop()
+    caminho_csv = Path(__file__).resolve().parent.parent / "candidatos_teste.csv"
+    df_bruto = pd.read_csv(caminho_csv)
+
+if df_bruto is None or df_bruto.empty:
     st.warning("Nenhuma inscrição encontrada no momento.")
     st.stop()
 
-fonte_atual = f"Upload: `{arquivo_upload.name}`" if arquivo_upload else "Google Sheets (`ler_inscricoes`)"
-st.caption(f"Fonte de dados ativa: {fonte_atual}")
+tabela = preparar_dados(df_bruto)
 
-df = garantir_pontuacoes(df_raw)
+# 3 Metricas no topo + botao Atualizar a direita (layout da Tela 6)
+total_inscritos = len(tabela)
+total_com_fit = int((tabela["Fit_Valores"] == "Sim").sum())
+ultima_inscricao = formatar_ultima_inscricao(tabela)
 
-# Botão de download na sidebar com os dados carregados
-with st.sidebar:
-    csv_bytes = df.to_csv(index=False).encode("utf-8-sig")
-    st.download_button(
-        label="Baixar dados em CSV",
-        data=csv_bytes,
-        file_name="inscricoes_processo_seletivo.csv",
-        mime="text/csv",
-        use_container_width=True,
-    )
+col_m1, col_m2, col_m3, col_espaco, col_atualizar = st.columns([1.0, 1.35, 1.55, 1.3, 0.8])
+col_m1.metric("Inscritos", total_inscritos)
+col_m2.metric("Com fit de valores", total_com_fit)
+col_m3.metric("Última inscrição", ultima_inscricao)
+with col_atualizar:
+    st.write("")
+    if st.button("Atualizar", width="stretch"):
+        carregar_inscricoes.clear()
+        ler_inscricoes.clear()
+        st.rerun()
 
-# Filtros e ordenação
-coluna_area_filtro = {
-    "RH": "Pontos_RH",
-    "Projetos": "Pontos_Projetos",
-    "Training": "Pontos_Training",
-    "Marketing": "Pontos_Marketing",
-}
-colunas_pontos = list(coluna_area_filtro.values())
+# 4 Filtros em linha
+cursos_disponiveis = sorted({c for c in tabela["curso"] if c})
 
-df_exibido = df.copy()
+col_f1, col_f2, col_f3, col_f4 = st.columns(4)
+with col_f1:
+    area_escolhida = st.selectbox("Área sugerida", ["Todas"] + AREAS)
+with col_f2:
+    fit_escolhido = st.selectbox("Fit de valores", ["Todos", "Sim", "Não"])
+with col_f3:
+    curso_escolhido = st.selectbox("Curso", ["Todos"] + cursos_disponiveis)
+with col_f4:
+    opcoes_ordem = [
+        "Score da área sugerida",
+        "RH",
+        "Projetos",
+        "Marketing",
+        "Training",
+        "Mais recentes",
+    ]
+    ordem_escolhida = st.selectbox("Ordenar por", opcoes_ordem)
 
-if area_filtro != "Todas":
-    df_exibido = df_exibido[df_exibido["Area_Sugerida"] == area_filtro]
-    df_exibido = df_exibido.sort_values(by=coluna_area_filtro[area_filtro], ascending=False)
-else:
-    # Sem filtro de área: ordena pela maior pontuação entre as 4 áreas
-    df_exibido = df_exibido.assign(_maior=df_exibido[colunas_pontos].max(axis=1))
-    df_exibido = df_exibido.sort_values(by="_maior", ascending=False).drop(columns="_maior")
-
-if fit_filtro != "Todos":
-    if "Fit_Valores" in df_exibido.columns:
-        df_exibido = df_exibido[df_exibido["Fit_Valores"] == fit_filtro]
-    else:
-        st.sidebar.warning("Os dados carregados não têm a coluna Fit_Valores.")
-
-# --- CONTADORES (KPIs) ---
-colunas_kpi = st.columns(5)
-colunas_kpi[0].metric("Total de Candidaturas", len(df))
-for coluna_kpi, area in zip(colunas_kpi[1:], AREAS):
-    qtd_area = int((df["Area_Sugerida"] == area).sum())
-    coluna_kpi.metric(f"Afinidade: {area}", qtd_area)
-
-st.divider()
-
-# --- TABELA GERAL ---
-st.subheader(
-    f"Candidatos ({len(df_exibido)} exibidos)"
-    + (f" — Filtro: {area_filtro}" if area_filtro != "Todas" else "")
+tabela_filtrada = filtrar_e_ordenar(
+    tabela, area_escolhida, fit_escolhido, curso_escolhido, ordem_escolhida
 )
 
-colunas_tabela = [
+colunas_exibidas = [
+    "numero",
     "nome",
-    "email",
     "curso",
-    "ano_inicio",
-    "data_inscricao",
     "Fit_Valores",
-    "Area_Sugerida",
     "Pontos_RH",
     "Pontos_Projetos",
-    "Pontos_Training",
     "Pontos_Marketing",
+    "Pontos_Training",
+    "Area_Sugerida",
 ]
-colunas_tabela = [c for c in colunas_tabela if c in df_exibido.columns]
 
-st.dataframe(
-    df_exibido[colunas_tabela],
-    use_container_width=True,
-    hide_index=True,
-    column_config={
-        "nome": "Nome",
-        "email": "E-mail",
-        "curso": "Curso",
-        "ano_inicio": "Ano de Início",
-        "data_inscricao": "Data de Inscrição",
-        "Fit_Valores": "Fit de valores",
-        "Area_Sugerida": "Área Sugerida",
-        "Pontos_RH": st.column_config.ProgressColumn("RH", min_value=0, max_value=15, format="%.0f/15"),
-        "Pontos_Projetos": st.column_config.ProgressColumn("Projetos", min_value=0, max_value=15, format="%.0f/15"),
-        "Pontos_Training": st.column_config.ProgressColumn("Training", min_value=0, max_value=15, format="%.0f/15"),
-        "Pontos_Marketing": st.column_config.ProgressColumn("Marketing", min_value=0, max_value=15, format="%.0f/15"),
-    },
+if tabela_filtrada.empty:
+    st.info("Nenhum candidato encontrado para os filtros selecionados.")
+else:
+    tabela_estilizada = (
+        tabela_filtrada[colunas_exibidas]
+        .style.map(destacar_area_sugerida, subset=["Area_Sugerida"])
+        .map(destacar_fit, subset=["Fit_Valores"])
+    )
+
+    st.dataframe(
+        tabela_estilizada,
+        hide_index=True,
+        width="stretch",
+        column_config={
+            "numero": "Nº",
+            "nome": "Nome",
+            "curso": "Curso",
+            "Fit_Valores": "Fit",
+            "Pontos_RH": st.column_config.ProgressColumn("RH", min_value=0, max_value=15, format="%.0f/15"),
+            "Pontos_Projetos": st.column_config.ProgressColumn("Proj.", min_value=0, max_value=15, format="%.0f/15"),
+            "Pontos_Marketing": st.column_config.ProgressColumn("Mkt", min_value=0, max_value=15, format="%.0f/15"),
+            "Pontos_Training": st.column_config.ProgressColumn("Train.", min_value=0, max_value=15, format="%.0f/15"),
+            "Area_Sugerida": "Área sugerida",
+        },
+    )
+
+colunas_exportacao = [c for c in tabela_filtrada.columns if c not in ("numero", "score_area_sugerida")]
+csv_bytes = tabela_filtrada[colunas_exportacao].to_csv(index=False).encode("utf-8-sig")
+st.download_button(
+    label="Baixar CSV",
+    data=csv_bytes,
+    file_name="inscritos_rh.csv",
+    mime="text/csv",
+    disabled=tabela_filtrada.empty,
 )
-
-# --- FICHA INDIVIDUAL ---
-if not df_exibido.empty:
-    st.divider()
-    st.subheader("Ficha Individual do Candidato")
-
-    opcoes_candidatos = df_exibido["nome"].astype(str) + " (" + df_exibido["email"].astype(str) + ")"
-    selecionado = st.selectbox("Selecione um candidato:", options=opcoes_candidatos)
-    candidato = df_exibido[opcoes_candidatos == selecionado].iloc[0]
-
-    c_dados, c_scores = st.columns(2)
-    with c_dados:
-        st.markdown("**Dados Pessoais**")
-        st.write(f"- **Nome:** {candidato.get('nome', '-')}")
-        st.write(f"- **E-mail:** {candidato.get('email', '-')}")
-        st.write(f"- **Curso:** {candidato.get('curso', '-')}")
-        st.write(f"- **Ano de início:** {candidato.get('ano_inicio', '-')}")
-        st.write(f"- **Inscrição em:** {candidato.get('data_inscricao', '-')}")
-
-    with c_scores:
-        st.markdown("**Pontuação Objetiva por Área (`calcular_score`)**")
-        st.write(f"- **RH:** {candidato['Pontos_RH']} pts")
-        st.write(f"- **Projetos:** {candidato['Pontos_Projetos']} pts")
-        st.write(f"- **Training:** {candidato['Pontos_Training']} pts")
-        st.write(f"- **Marketing:** {candidato['Pontos_Marketing']} pts")
-        if candidato.get("Fit_Valores"):
-            st.write(f"- **Fit de valores:** {candidato['Fit_Valores']} ({candidato.get('Fit_Pontos', '-')}/50 pts)")
-        if candidato.get("Penalizacoes"):
-            st.warning(f"**Penalizações aplicadas:** {candidato['Penalizacoes']}")
-        st.info(f"**Área Sugerida:** {candidato['Area_Sugerida']}")
