@@ -29,15 +29,15 @@ PERGUNTAS_VALORES = {
 PERGUNTAS_AFINIDADE = {
     "rh_1": ("Qual seu papel natural em trabalhos coletivos?", 32),
     "projetos_1": ("Se um projeto exige etapas que você não domina, como reage?", 33),
-    "relacoes_exteriores_1": ("Gosta de pensar em formas criativas de contribuir com ideias?", 31),
+    "RE_1": ("Gosta de pensar em formas criativas de contribuir com ideias?", 31),
     "training_1": ("Quando observa um grupo novo trabalhando, o que mais nota?", 36),
     "rh_2": ("Em um grupo com perfis muito diferentes, como você se posiciona?", 37),
     "projetos_2": ("Quando começa algo novo, como organiza suas ideias?", 35),
-    "relacoes_exteriores_2": ("O que mais te motiva ao divulgar algo que faz parte de um grupo?", 34),
+    "RE_2": ("O que mais te motiva ao divulgar algo que faz parte de um grupo?", 34),
     "training_2": ("Se te pedem ajuda em algo que não domina totalmente, o que faz?", 40),
     "rh_3": ("O que você valoriza mais em ambientes colaborativos?", 39),
     "projetos_3": ("O que mais te motiva ao desenvolver um trabalho/tarefa?", 43),
-    "relacoes_exteriores_3": ("Quando há uma ideia nova de campanha, como você reage?", 38),
+    "RE_3": ("Quando há uma ideia nova de campanha, como você reage?", 38),
     "training_3": ("Quando te pedem ajuda em algo que você ainda está aprendendo, o que faz?", 42),
 }
 
