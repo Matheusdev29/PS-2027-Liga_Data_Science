@@ -99,12 +99,11 @@ with st.form("form_processo_seletivo"):
     respostas_valores = {}
     for chave, (pergunta, _coluna) in PERGUNTAS_VALORES.items():
         opcoes = OPCOES_RESPOSTA.get(chave) or [1, 2, 3, 4, 5]
-        usar_horizontal = chave in {"valores_1", "valores_2", "valores_3", "valores_4", "valores_5"}
         respostas_valores[chave] = st.radio(
             f"{numero}. {pergunta} *",
             options=opcoes,
             index=None,
-            horizontal=usar_horizontal,
+            horizontal=False,
             key=chave,
         )
         numero += 1
