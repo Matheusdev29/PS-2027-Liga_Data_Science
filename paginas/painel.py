@@ -6,7 +6,7 @@ from core.dados import ler_inscricoes
 from core.perguntas import montar_respostas_score
 from score import calcular_score
 
-AREAS = ["RH", "Projetos", "Training", "Marketing"]
+AREAS = ["RH", "Projetos", "Training", "RE"]
 
 
 def verificar_autenticacao() -> bool:
@@ -47,7 +47,7 @@ def carregar_dados(arquivo_upload) -> pd.DataFrame:
 def garantir_pontuacoes(df: pd.DataFrame) -> pd.DataFrame:
     """Converte as pontuações vindas da planilha para numérico ou calcula via calcular_score."""
     df_calc = df.copy()
-    colunas_score = ["Pontos_RH", "Pontos_Projetos", "Pontos_Training", "Pontos_Marketing"]
+    colunas_score = ["Pontos_RH", "Pontos_Projetos", "Pontos_Training", "Pontos_RE"]
 
     if all(col in df_calc.columns for col in colunas_score):
         for col in colunas_score:
@@ -59,7 +59,7 @@ def garantir_pontuacoes(df: pd.DataFrame) -> pd.DataFrame:
                 "Pontos_RH": "RH",
                 "Pontos_Projetos": "Projetos",
                 "Pontos_Training": "Training",
-                "Pontos_Marketing": "Marketing",
+                "Pontos_RE": "RE",
             }
             df_calc["Area_Sugerida"] = df_calc[colunas_score].idxmax(axis=1).map(mapa_nomes)
         return df_calc
@@ -72,7 +72,7 @@ def garantir_pontuacoes(df: pd.DataFrame) -> pd.DataFrame:
     df_calc["Pontos_RH"] = [r["pontos"]["rh"] for r in resultados]
     df_calc["Pontos_Projetos"] = [r["pontos"]["projetos"] for r in resultados]
     df_calc["Pontos_Training"] = [r["pontos"]["training"] for r in resultados]
-    df_calc["Pontos_Marketing"] = [r["pontos"]["marketing"] for r in resultados]
+    df_calc["Pontos_RE"] = [r["pontos"]["RE"] for r in resultados]
     df_calc["Area_Sugerida"] = [r["area_sugerida"] or "Indefinida" for r in resultados]
     df_calc["Fit_Valores"] = ["Sim" if r["fit"] else "Não" for r in resultados]
     df_calc["Fit_Pontos"] = [r["fit_pontos"] for r in resultados]
@@ -140,7 +140,7 @@ coluna_area_filtro = {
     "RH": "Pontos_RH",
     "Projetos": "Pontos_Projetos",
     "Training": "Pontos_Training",
-    "Marketing": "Pontos_Marketing",
+    "RE": "Pontos_RE",
 }
 colunas_pontos = list(coluna_area_filtro.values())
 
@@ -186,7 +186,7 @@ colunas_tabela = [
     "Pontos_RH",
     "Pontos_Projetos",
     "Pontos_Training",
-    "Pontos_Marketing",
+    "Pontos_RE",
 ]
 colunas_tabela = [c for c in colunas_tabela if c in df_exibido.columns]
 
@@ -205,7 +205,7 @@ st.dataframe(
         "Pontos_RH": st.column_config.ProgressColumn("RH", min_value=0, max_value=15, format="%.0f/15"),
         "Pontos_Projetos": st.column_config.ProgressColumn("Projetos", min_value=0, max_value=15, format="%.0f/15"),
         "Pontos_Training": st.column_config.ProgressColumn("Training", min_value=0, max_value=15, format="%.0f/15"),
-        "Pontos_Marketing": st.column_config.ProgressColumn("Marketing", min_value=0, max_value=15, format="%.0f/15"),
+        "Pontos_RE": st.column_config.ProgressColumn("RE", min_value=0, max_value=15, format="%.0f/15"),
     },
 )
 
@@ -232,7 +232,7 @@ if not df_exibido.empty:
         st.write(f"- **RH:** {candidato['Pontos_RH']} pts")
         st.write(f"- **Projetos:** {candidato['Pontos_Projetos']} pts")
         st.write(f"- **Training:** {candidato['Pontos_Training']} pts")
-        st.write(f"- **Marketing:** {candidato['Pontos_Marketing']} pts")
+        st.write(f"- **RE:** {candidato['Pontos_RE']} pts")
         if candidato.get("Fit_Valores"):
             st.write(f"- **Fit de valores:** {candidato['Fit_Valores']} ({candidato.get('Fit_Pontos', '-')}/50 pts)")
         if candidato.get("Penalizacoes"):
