@@ -74,9 +74,7 @@ OPCOES_CONCORDANCIA = (
     "5 - Concordo totalmente",
 )
 
-# Opções textuais registradas na planilha de 2026.
-# `None` indica pergunta dissertativa ou questão situacional cujas alternativas
-# completas não constam na planilha de respostas (usar texto aberto ou escala 1-5).
+# Opções textuais completas de 1 a 5.
 OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
     "valores_1": OPCOES_CONCORDANCIA,
     "valores_2": OPCOES_CONCORDANCIA,
@@ -84,6 +82,7 @@ OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
     "valores_4": OPCOES_CONCORDANCIA,
     "valores_5": OPCOES_CONCORDANCIA,
     "valores_6": (
+        "1 - Foco apenas nas minhas entregas, pois cada um é responsável pela sua parte",
         "2 - Só ajudo se me pedirem diretamente",
         "3 - Tento ajudar, mas sem comprometer minhas entregas",
         "4 - Procuro entender a situação e oferecer ajuda de forma equilibrada",
@@ -92,6 +91,7 @@ OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
     "valores_7": (
         "1 - Evito discutir para não gerar atrito",
         "2 - Escuto por educação, mas prefiro manter minha opinião sem debater",
+        "3 - Ouço os argumentos, mas costumo seguir o que já acredito ser melhor",
         "4 - Mostro interesse nas ideias delas e tento achar pelo menos um ponto em comum",
         "5 - Tento compreender o ponto de vista e encontrar aprendizados",
     ),
@@ -105,6 +105,7 @@ OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
     "valores_9": (
         "1 - Tento corrigir sozinho",
         "2 - Tento consertar sozinho(a) rápido para ver se ninguém percebe; se não der, eu aviso",
+        "3 - Corrijo o que consigo e comento apenas se alguém perguntar sobre o problema",
         "4 - Aviso imediatamente quem está diretamente envolvido para resolvermos logo, sem fazer muito alarde",
         "5 - Comunico o erro e ajusto para não repetir",
     ),
@@ -123,6 +124,7 @@ OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
         "5 - Manter o grupo alinhado e motivado",
     ),
     "projetos_1": (
+        "1 - Evito assumir essas etapas e prefiro ficar apenas no que já domino",
         "2 - Peço para alguém fazer essa parte para mim enquanto foco estritamente no que já sei",
         "3 - Tento aprender o essencial",
         "4 - Procuro tutoriais rápidos, documentações ou pergunto a colegas para conseguir dar os próximos passos",
@@ -157,12 +159,15 @@ OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
         "5 - Estruturo objetivos, prazos e dependências",
     ),
     "re_2": (
+        "1 - Cumprir o cronograma de postagens e entregas",
+        "2 - Deixar a comunicação visualmente agradável",
         "3 - Mostrar resultados concretos",
         "4 - Mostrar o impacto prático",
         "5 - Gerar reconhecimento e fortalecer o nome do grupo",
     ),
     "training_2": (
         "1 - Indico alguem experiente",
+        "2 - Digo que não sei ajudar nessa parte",
         "3 - Tento ajudar dentro do possível",
         "4 - Dou dicas de onde pesquisar",
         "5 - Pesquiso rapidamente e tento construir a solução junto",
@@ -182,12 +187,15 @@ OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
         "5 - Observar o planejamento",
     ),
     "re_3": (
+        "1 - Prefiro não me envolver e sigo apenas o que já estava planejado",
         "2 - Penso logo no trabalho que vai dar",
         "3 - Aceito se for aprovada por outros",
         "4 - Apoio e sugiro pequenos ajustes",
         "5 - Proponho melhorias e busca alinhar com os objetivos do grupo",
     ),
     "training_3": (
+        "1 - Digo que ainda não sei e peço para procurarem outra pessoa",
+        "2 - Compartilho apenas os materiais que recebi, sem explicar",
         "3 - Passo o pouco que entendo",
         "4 - Ajudo, mas aviso que estou aprendendo",
         "5 - Tento entender junto e comparar ideias",
