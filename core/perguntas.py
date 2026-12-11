@@ -25,19 +25,19 @@ PERGUNTAS_VALORES = {
 }
 
 # 12 perguntas de afinidade (3 por área), na ordem misturada usada em score.py
-# Colunas: RH [32, 37, 39], Projetos [33, 35, 43], Marketing [31, 34, 38], Training [36, 40, 42]
+# Colunas: RH [32, 37, 39], Projetos [33, 35, 43], Relações Exteriores [31, 34, 38], Training [36, 40, 42]
 PERGUNTAS_AFINIDADE = {
     "rh_1": ("Qual seu papel natural em trabalhos coletivos?", 32),
     "projetos_1": ("Se um projeto exige etapas que você não domina, como reage?", 33),
-    "marketing_1": ("Gosta de pensar em formas criativas de contribuir com ideias?", 31),
+    "relacoes_exteriores_1": ("Gosta de pensar em formas criativas de contribuir com ideias?", 31),
     "training_1": ("Quando observa um grupo novo trabalhando, o que mais nota?", 36),
     "rh_2": ("Em um grupo com perfis muito diferentes, como você se posiciona?", 37),
     "projetos_2": ("Quando começa algo novo, como organiza suas ideias?", 35),
-    "marketing_2": ("O que mais te motiva ao divulgar algo que faz parte de um grupo?", 34),
+    "relacoes_exteriores_2": ("O que mais te motiva ao divulgar algo que faz parte de um grupo?", 34),
     "training_2": ("Se te pedem ajuda em algo que não domina totalmente, o que faz?", 40),
     "rh_3": ("O que você valoriza mais em ambientes colaborativos?", 39),
     "projetos_3": ("O que mais te motiva ao desenvolver um trabalho/tarefa?", 43),
-    "marketing_3": ("Quando há uma ideia nova de campanha, como você reage?", 38),
+    "relacoes_exteriores_3": ("Quando há uma ideia nova de campanha, como você reage?", 38),
     "training_3": ("Quando te pedem ajuda em algo que você ainda está aprendendo, o que faz?", 42),
 }
 
@@ -49,7 +49,7 @@ PERGUNTAS_DISSERTATIVAS = {
     "diss_4": "Você prefere atrasar um pouco o prazo de entrega de uma tarefa e entregá-la com mais qualidade ou entregá-la no prazo, mas com a qualidade um pouco comprometida? Justifique",
     "diss_5": "Descreva uma situação em que precisou lidar com prazos apertados. O que fez para equilibrar qualidade e tempo?",
     "diss_6": "Conte uma situação em que um colega não estava contribuindo como o esperado. Como você reagiu?",
-    "diss_7": "Qual área da Liga (RH, Projetos, Marketing ou Training) mais te desperta interesse e por quê?",
+    "diss_7": "Qual área da Liga (RH, Projetos, Relações Exteriores ou Training) mais te desperta interesse e por quê?",
 }
 
 # 9 perguntas complementares da 1ª Fase do Fit Cultural 2026 (não entram na soma do score.py)
@@ -86,164 +86,4 @@ OPCOES_RESPOSTA: dict[str, tuple[str, ...] | None] = {
     "valores_6": (
         "2 - Só ajudo se me pedirem diretamente",
         "3 - Tento ajudar, mas sem comprometer minhas entregas",
-        "4 - Procuro entender a situação e oferecer ajuda de forma equilibrada",
-        "5 - Me disponho a ajudar ativamente, mesmo que precise reorganizar minhas tarefas",
-    ),
-    "valores_7": (
-        "1 - Evito discutir para não gerar atrito",
-        "2 - Escuto por educação, mas prefiro manter minha opinião sem debater",
-        "4 - Mostro interesse nas ideias delas e tento achar pelo menos um ponto em comum",
-        "5 - Tento compreender o ponto de vista e encontrar aprendizados",
-    ),
-    "valores_8": (
-        "1 - Espero que alguém se ofereça",
-        "2 - Fico incomodado(a) com o silêncio do grupo, mas prefiro não me arriscar se não for minha área de conforto",
-        "3 - Aceito se me pedirem diretamente",
-        "4 - Demonstro interesse em ajudar, desde que alguém me oriente ou divida a responsabilidade comigo",
-        "5 - Tomo iniciativa e assumo, se tiver disponibilidade",
-    ),
-    "valores_9": (
-        "1 - Tento corrigir sozinho",
-        "2 - Tento consertar sozinho(a) rápido para ver se ninguém percebe; se não der, eu aviso",
-        "4 - Aviso imediatamente quem está diretamente envolvido para resolvermos logo, sem fazer muito alarde",
-        "5 - Comunico o erro e ajusto para não repetir",
-    ),
-    "valores_10": (
-        "1 - Guardo para mim",
-        "2 - Faço o que foi pedido, mas acabo demonstrando meu descontentamento para as pessoas mais próximas",
-        "3 - Reclamo com colegas, mas não falo com a liderança",
-        "4 - Faço perguntas à liderança para entender a lógica por trás da decisão, mesmo discordando",
-        "5 - Expresso minha opinião de forma respeitosa e construtiva",
-    ),
-    "rh_1": (
-        "1 - Fazer bem a minha parte",
-        "2 - Faço minha parte e fico à disposição, mas sem acompanhar muito o andamento do resto do grupo",
-        "3 - Cooperar quando necessário",
-        "4 - Ajudo na distribuição das demandas e garanto que a minha entrega se conecte bem com a dos outros",
-        "5 - Manter o grupo alinhado e motivado",
-    ),
-    "projetos_1": (
-        "2 - Peço para alguém fazer essa parte para mim enquanto foco estritamente no que já sei",
-        "3 - Tento aprender o essencial",
-        "4 - Procuro tutoriais rápidos, documentações ou pergunto a colegas para conseguir dar os próximos passos",
-        "5 - Busco entender a base para se desenvolver",
-    ),
-    "marketing_1": (
-        "1 - Prefiro seguir instruções fixas",
-        "2 - Gosto de ideias novas, mas prefiro que outras pessoas as estruturem e eu só executo",
-        "3 - Contribuo com ideias às vezes",
-        "4 - Costumo dar sugestões e ideias frequentes para melhorar processos que eu já conheço",
-        "5 - Penso em ideias que possam inovar",
-    ),
-    "training_1": (
-        "1 - Quem comanda",
-        "2 - Quem interage mais",
-        "3 - O ritmo geral",
-        "4 - A divisão das tarefas",
-        "5 - Como se organizam",
-    ),
-    "rh_2": (
-        "1 - Fico mais na minha",
-        "2 - Foco em quem pensa parecido",
-        "3 - Tento adaptar minha forma de falar",
-        "4 - Observo como cada um trabalha",
-        "5 - Atuo como ponte, alinhando entendimentos",
-    ),
-    "projetos_2": (
-        "1 - Deixo fluir e vejo no caminho",
-        "2 - Faço anotações soltas",
-        "3 - Faço um esboço mental das etapas principais",
-        "4 - Crio uma lista simples de tarefas",
-        "5 - Estruturo objetivos, prazos e dependências",
-    ),
-    "marketing_2": (
-        "3 - Mostrar resultados concretos",
-        "4 - Mostrar o impacto prático",
-        "5 - Gerar reconhecimento e fortalecer o nome do grupo",
-    ),
-    "training_2": (
-        "1 - Indico alguem experiente",
-        "3 - Tento ajudar dentro do possível",
-        "4 - Dou dicas de onde pesquisar",
-        "5 - Pesquiso rapidamente e tento construir a solução junto",
-    ),
-    "rh_3": (
-        "1 - Que cada um cumpra seu papel",
-        "2 - Um ambiente leve e sem pressão",
-        "3 - Que haja respeito e cordialidade",
-        "4 - Comunicação clara para tirar dúvidas",
-        "5 - Que exista troca real e apoio mútuo",
-    ),
-    "projetos_3": (
-        "1 - Cumprir o prazo",
-        "2 - Fazer algo sem muita dor de cabeça",
-        "3 - Ver o resultado",
-        "4 - Destravar a próxima etapa do projeto",
-        "5 - Observar o planejamento",
-    ),
-    "marketing_3": (
-        "2 - Penso logo no trabalho que vai dar",
-        "3 - Aceito se for aprovada por outros",
-        "4 - Apoio e sugiro pequenos ajustes",
-        "5 - Proponho melhorias e busca alinhar com os objetivos do grupo",
-    ),
-    "training_3": (
-        "3 - Passo o pouco que entendo",
-        "4 - Ajudo, mas aviso que estou aprendendo",
-        "5 - Tento entender junto e comparar ideias",
-    ),
-    "fit_extra_1": (
-        "2 - Tento focar, mas me distraio com facilidade e acabo quebrando o ritmo",
-        "3 - Consigo focar quando necessário, mas preciso fazer várias pausas",
-        "4 - Consigo manter um bom nível de foco na maior parte do tempo, com raras pausas estratégicas",
-        "5 - Tenho facilidade em manter o foco e gosto de me aprofundar na tarefa",
-    ),
-    "fit_extra_2": (
-        "1 - Começo pela mais fácil e vou resolvendo as outras conforme dá tempo",
-        "2 - Anoto o que preciso fazer, mas acabo resolvendo as coisas de forma um pouco aleatória conforme a pressão",
-        "3 - Faço uma lista mental simples e tento dividir meu tempo entre elas",
-        "4 - Faço uma lista escrita das tarefas e sigo a ordem de chegada ou de cobrança da equipe",
-        "5 - Estruturo um cronograma claro, priorizando pelo nível de impacto e urgência de cada entrega",
-    ),
-    "fit_extra_3": None,
-    "fit_extra_4": None,
-    "fit_extra_5": None,
-    "fit_extra_6": None,
-    "fit_extra_7": None,
-    "fit_extra_8": None,
-    "fit_extra_9": (
-        "1 - Prefiro seguir o que pedem",
-        "3 - Me adapto ao necessário",
-        "4 - Mapeio o que esperam de mim",
-        "5 - Analiso como agir melhor sob cada perfil",
-    ),
-    "diss_1": None,
-    "diss_2": None,
-    "diss_3": None,
-    "diss_4": None,
-    "diss_5": None,
-    "diss_6": None,
-    "diss_7": None,
-}
-
-
-def montar_respostas_score(respostas: dict) -> dict[int, object]:
-    """Converte {chave_da_pergunta: nota} em {coluna_do_score: nota}.
-
-    É o formato que `score.calcular_score` espera. Chave ausente vira None (nota 0).
-    """
-    todas = {**PERGUNTAS_VALORES, **PERGUNTAS_AFINIDADE}
-    return {coluna: respostas.get(chave) for chave, (_, coluna) in todas.items()}
-
-
-CABECALHO_PLANILHA = (
-    ["data_inscricao", "nome", "email", "curso", "ano_inicio"]
-    + list(PERGUNTAS_VALORES)
-    + list(PERGUNTAS_AFINIDADE)
-    + list(PERGUNTAS_FIT_EXTRAS)
-    + list(PERGUNTAS_DISSERTATIVAS)
-    + [
-        "Pontos_RH", "Pontos_Projetos", "Pontos_Training", "Pontos_Marketing",
-        "Area_Sugerida", "Penalizacoes", "Fit_Valores", "Fit_Pontos",
-    ]
-)
+        "4 -
