@@ -6,6 +6,7 @@ from core.dados import ler_inscricoes, salvar_inscricao
 from score import calcular_score
 
 from core.perguntas import (
+    OPCOES_RESPOSTA,
     PERGUNTAS_AFINIDADE,
     PERGUNTAS_DISSERTATIVAS,
     PERGUNTAS_VALORES,
@@ -92,16 +93,18 @@ with st.form("form_processo_seletivo"):
     st.divider()
 
     st.header("2. Valores da Liga")
-    st.caption("Responda de **1 (Discordo totalmente)** a **5 (Concordo totalmente)**. Não existe resposta certa.")
+    st.caption("Nas questões de 1 a 5, responda de **1 (Discordo totalmente)** a **5 (Concordo totalmente)**. Não existe resposta certa.")
 
     numero = 1
     respostas_valores = {}
     for chave, (pergunta, _coluna) in PERGUNTAS_VALORES.items():
+        opcoes = OPCOES_RESPOSTA.get(chave) or [1, 2, 3, 4, 5]
+        usar_horizontal = chave in {"valores_1", "valores_2", "valores_3", "valores_4", "valores_5"}
         respostas_valores[chave] = st.radio(
             f"{numero}. {pergunta} *",
-            options=[1, 2, 3, 4, 5],
+            options=opcoes,
             index=None,
-            horizontal=True,
+            horizontal=usar_horizontal,
             key=chave,
         )
         numero += 1
@@ -109,15 +112,16 @@ with st.form("form_processo_seletivo"):
     st.divider()
 
     st.header("3. Afinidade com as Áreas")
-    st.caption("Mesma escala: de **1 (Discordo totalmente)** a **5 (Concordo totalmente)**.")
+    st.caption("Escolha a alternativa que mais representa como você age em cada situação.")
 
     respostas_afinidade = {}
     for chave, (pergunta, _coluna) in PERGUNTAS_AFINIDADE.items():
+        opcoes = OPCOES_RESPOSTA.get(chave) or [1, 2, 3, 4, 5]
         respostas_afinidade[chave] = st.radio(
             f"{numero}. {pergunta} *",
-            options=[1, 2, 3, 4, 5],
+            options=opcoes,
             index=None,
-            horizontal=True,
+            horizontal=False,
             key=chave,
         )
         numero += 1
