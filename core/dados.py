@@ -32,7 +32,6 @@ from typing import Any, Mapping
 
 import gspread
 import pandas as pd
-from datetime import datetime
 import streamlit as st
 from gspread.exceptions import SpreadsheetNotFound, WorksheetNotFound
 
@@ -132,3 +131,21 @@ def salvar_inscricao(dicionario: Mapping[str, Any]) -> None:
     linha = [_texto(dicionario.get(c, "")) for c in colunas]
     aba.append_row(linha, value_input_option="RAW")
     ler_inscricoes.clear()  # a próxima leitura já traz a linha nova
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def ler_inscricoes() -> pd.DataFrame:
+    """Todas as inscrições como DataFrame (colunas = cabeçalho da planilha).
+
+    Tudo vem como texto, então CPF/telefone não perdem zeros à esquerda. O
+    resultado fica em cache por 30 s (limite de leituras da API do Google) e é
+    renovado na hora quando `salvar_inscricao` grava.
+    """
+    valores = _aba().get_all_values()
+    if not valores:
+        return pd.DataFrame()
+
+    cab, *linhas = valores
+    largura = len(cab)
+    linhas = [(l + [""] * (largura - len(l)))[:largura] for l in linhas if any(l)]
+    return pd.DataFrame(linhas, columns=cab)
