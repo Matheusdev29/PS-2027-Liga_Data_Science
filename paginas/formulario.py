@@ -207,7 +207,7 @@ if enviado:
             "Pontos_RH": resultado_score["pontos"]["rh"],
             "Pontos_Projetos": resultado_score["pontos"]["projetos"],
             "Pontos_Training": resultado_score["pontos"]["training"],
-            "Pontos_Marketing": resultado_score["pontos"]["marketing"],
+            "Pontos_RE": resultado_score["pontos"]["RE"],
             "Area_Sugerida": resultado_score["area_sugerida"] or "Indefinida",
             "Penalizacoes": penalizacoes_fmt,
             "Fit_Valores": "Sim" if resultado_score["fit"] else "Não",
