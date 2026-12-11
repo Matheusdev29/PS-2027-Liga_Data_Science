@@ -49,7 +49,7 @@ st.markdown(
     """
 1. Dados pessoais e curso
 2. 10 perguntas sobre os valores da Liga (escala de 1 a 5)
-3. 12 perguntas de afinidade com as áreas: Marketing, Projetos, RH e Training (escala de 1 a 5)
+3. 12 perguntas de afinidade com as áreas: Relações Exteriores, Projetos, RH e Training (escala de 1 a 5)
 4. 3 perguntas dissertativas curtas
 5. Você recebe uma confirmação na tela e o RH entra em contato pelo e-mail informado
 """
