@@ -2,7 +2,7 @@
 
 Módulo puro (sem pandas, sem print, sem Colab) com a mesma lógica do notebook:
 
-1. Nota objetiva por área (RH, Projetos, Marketing, Training): soma de 3 perguntas
+1. Nota objetiva por área (RH, Projetos, RE, Training): soma de 3 perguntas
    de escala 1-5 (máximo 15 por área).
 2. Penalizações por respostas incompatíveis com a área (-2 por resposta ruim,
    sem deixar a nota negativa).
@@ -38,12 +38,12 @@ from typing import Any, Callable, Optional, Sequence
 # Estrutura do formulário (índices de coluna do collab)
 # --------------------------------------------------------------------------- #
 
-AREAS = ("rh", "projetos", "marketing", "training")
+AREAS = ("rh", "projetos", "RE", "training")
 
 NOMES_AREAS = {
     "rh": "RH",
     "projetos": "Projetos",
-    "marketing": "Marketing",
+    "RE": "RE",
     "training": "Training",
 }
 
@@ -53,7 +53,7 @@ MAX_PONTOS_OBJETIVOS = 15  # 3 perguntas x nota máxima 5
 COLUNAS_AREAS = {
     "rh": [32, 37, 39],
     "projetos": [33, 35, 43],
-    "marketing": [31, 34, 38],
+    "RE": [31, 34, 38],
     "training": [36, 40, 42],
 }
 
@@ -71,8 +71,8 @@ REGRAS_PENALIZACAO = [
     ("rh", 39, [1]),
     ("projetos", 35, [1]),
     ("projetos", 43, [1, 2]),
-    ("marketing", 34, [1]),
-    ("marketing", 38, [1, 2]),
+    ("RE", 34, [1]),
+    ("RE", 38, [1, 2]),
     ("training", 40, [2]),
     ("training", 42, [1, 2]),
 ]
@@ -90,8 +90,8 @@ DEFINICOES_AREAS = {
         "calma, entrega de resultados, visão analítica, otimização, resolução de "
         "problemas, eficiência, prazos."
     ),
-    "marketing": (
-        "Criatividade, design, redes sociais, branding, marketing, instagram, "
+    "RE": (
+        "Criatividade, design, redes sociais, branding, RE, instagram, "
         "identidade visual, engajamento digital, copywriting, storytelling, artes para "
         "redes sociais, comunicação visual, prospecção, parcerias."
     ),
@@ -113,8 +113,8 @@ PALAVRAS_CHAVE = {
         "tecnica", "logica", "problema", "organizar", "calma", "resultado",
         "analitic", "otimiza", "eficiencia", "prazo", "entrega", "dados",
     ],
-    "marketing": [
-        "criatividade", "design", "redes sociais", "branding", "marketing",
+    "RE": [
+        "criatividade", "design", "redes sociais", "branding", "RE",
         "instagram", "identidade visual", "copywriting", "storytelling", "arte",
         "comunicacao visual", "prospeccao", "parceria",
     ],
@@ -352,13 +352,13 @@ def calcular_score(respostas: dict, config: Optional[Config] = None) -> dict:
 
     Returns:
         {
-          "pontos": {"rh", "projetos", "marketing", "training"} já penalizados,
+          "pontos": {"rh", "projetos", "RE", "training"} já penalizados,
           "pontos_brutos": os mesmos pontos antes das penalizações,
           "penalizacoes": [{"area", "coluna", "resposta", "pontos"}, ...],
           "area_sugerida": nome da área com mais pontos (None se todas forem 0),
           "areas_empatadas": nomes das áreas no topo (mais de uma = empate; em
                              empate, area_sugerida é a primeira em RH, Projetos,
-                             Marketing, Training),
+                             RE, Training),
           "fit": bool,
           "fit_pontos": soma das perguntas de valores (0-50),
         }
@@ -402,13 +402,13 @@ Para formar a sua nota final (0-100), você DEVE ponderar duas coisas com igual 
 DEFINIÇÕES DAS ÁREAS (O QUE BUSCAR NO TEXTO DISSERTATIVO):
 1. RH: {DEFINICOES_AREAS['rh']}
 2. PROJETOS: {DEFINICOES_AREAS['projetos']}
-3. MARKETING: {DEFINICOES_AREAS['marketing']}
+3. RE: {DEFINICOES_AREAS['RE']}
 4. TRAINING: {DEFINICOES_AREAS['training']}
 
 PONTUAÇÃO OBJETIVA DO CANDIDATO (MÁXIMO {MAX_PONTOS_OBJETIVOS} PONTOS POR ÁREA):
 - RH: {fmt('rh')}
 - Projetos: {fmt('projetos')}
-- Marketing: {fmt('marketing')}
+- RE: {fmt('RE')}
 - Training: {fmt('training')}
 
 DADOS DISSERTATIVOS DO CANDIDATO:
@@ -421,7 +421,7 @@ RESPOSTA OBRIGATÓRIA EM JSON (SEM MARKDOWN):
 {{
     "score_rh": 0,
     "score_projetos": 0,
-    "score_marketing": 0,
+    "score_RE": 0,
     "score_training": 0,
     "area_principal": "Nome da área com maior nota",
     "justificativa": "Explicação breve unindo a nota objetiva e as características encontradas no texto"
@@ -500,7 +500,7 @@ def pontuar_areas_llm(pontos: dict[str, float], texto: str, llm: Any) -> dict:
     scores = {
         "rh": _clamp(float(dados.get("score_rh", 0) or 0), 0, 100),
         "projetos": _clamp(float(dados.get("score_projetos", 0) or 0), 0, 100),
-        "marketing": _clamp(float(dados.get("score_marketing", 0) or 0), 0, 100),
+        "RE": _clamp(float(dados.get("score_RE", 0) or 0), 0, 100),
         "training": _clamp(float(dados.get("score_training", 0) or 0), 0, 100),
     }
     return {
@@ -662,7 +662,7 @@ def avaliar_dataframe(
 
     Colunas adicionadas (mesmos nomes do notebook): Pontos_RH_Obj, Pontos_Proj_Obj,
     Pontos_Mkt_Obj, Pontos_Train_Obj (já com penalizações), Score_RH, Score_Projetos,
-    Score_Marketing, Score_Training, Area_Sugerida, Analise_IA, Penalizacoes,
+    Score_RE, Score_Training, Area_Sugerida, Analise_IA, Penalizacoes,
     Score_Valores_Liga e Fit_Valores ("Sim"/"Não").
     """
     config = config or Config()
@@ -677,11 +677,11 @@ def avaliar_dataframe(
     saida = df.copy()
     saida["Pontos_RH_Obj"] = [r["pontos_objetivos"]["rh"] for r in resultados]
     saida["Pontos_Proj_Obj"] = [r["pontos_objetivos"]["projetos"] for r in resultados]
-    saida["Pontos_Mkt_Obj"] = [r["pontos_objetivos"]["marketing"] for r in resultados]
+    saida["Pontos_Mkt_Obj"] = [r["pontos_objetivos"]["RE"] for r in resultados]
     saida["Pontos_Train_Obj"] = [r["pontos_objetivos"]["training"] for r in resultados]
     saida["Score_RH"] = [r["scores"]["rh"] for r in resultados]
     saida["Score_Projetos"] = [r["scores"]["projetos"] for r in resultados]
-    saida["Score_Marketing"] = [r["scores"]["marketing"] for r in resultados]
+    saida["Score_RE"] = [r["scores"]["RE"] for r in resultados]
     saida["Score_Training"] = [r["scores"]["training"] for r in resultados]
     saida["Area_Sugerida"] = [r["area_principal"] for r in resultados]
     saida["Analise_IA"] = [r["justificativa"] for r in resultados]
@@ -707,7 +707,7 @@ def _demo() -> None:
     respostas = {c: "4 - Concordo" for cols in COLUNAS_AREAS.values() for c in cols}
     respostas.update({c: "5 - Concordo totalmente" for c in COLUNAS_VALORES})
     respostas[43] = "2 - Discordo"   # penaliza Projetos
-    respostas[38] = "1 - Discordo totalmente"  # penaliza Marketing (-2)
+    respostas[38] = "1 - Discordo totalmente"  # penaliza RE (-2)
     exemplo = {
         "respostas": respostas,
         "texto": (
