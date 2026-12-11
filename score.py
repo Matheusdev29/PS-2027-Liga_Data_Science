@@ -91,7 +91,7 @@ DEFINICOES_AREAS = {
         "problemas, eficiência, prazos."
     ),
     "RE": (
-        "Criatividade, design, redes sociais, branding, RE, instagram, "
+        "Criatividade, design, redes sociais, branding, RE, relações exteriores, instagram, "
         "identidade visual, engajamento digital, copywriting, storytelling, artes para "
         "redes sociais, comunicação visual, prospecção, parcerias."
     ),
@@ -102,7 +102,7 @@ DEFINICOES_AREAS = {
     ),
 }
 
-# Palavras-chave do avaliador local (derivadas das definições acima).
+# Palavras-chave do avaliador local (derivadas das definições acima, normalizadas).
 PALAVRAS_CHAVE = {
     "rh": [
         "pessoas", "empatia", "lideranca", "mediacao", "comunicacao", "conflito",
@@ -114,9 +114,9 @@ PALAVRAS_CHAVE = {
         "analitic", "otimiza", "eficiencia", "prazo", "entrega", "dados",
     ],
     "RE": [
-        "criatividade", "design", "redes sociais", "branding", "RE",
-        "instagram", "identidade visual", "copywriting", "storytelling", "arte",
-        "comunicacao visual", "prospeccao", "parceria",
+        "criatividade", "design", "redes sociais", "branding", "re",
+        "relacoes exteriores", "instagram", "identidade visual", "copywriting",
+        "storytelling", "arte", "comunicacao visual", "prospeccao", "parceria",
     ],
     "training": [
         "didatica", "ensino", "ensinar", "paciencia", "compartilhar", "ajudar",
@@ -540,9 +540,9 @@ def score_candidate(
 
     Args:
         candidato: dict com
-            - "respostas": {coluna: resposta} das perguntas objetivas e de valores
+- "respostas": {coluna: resposta} das perguntas objetivas e de valores
               (chave int ou str; ex.: {32: "5 - Concordo totalmente"})
-            - "texto": respostas dissertativas já juntas em uma string
+- "texto": respostas dissertativas já juntas em uma string
         llm: cliente LangChain pronto (opcional). Se None e usar_llm_padrao,
             tenta criar o Groq a partir de GROQ_API_KEY.
         config: parâmetros de cálculo.
@@ -661,7 +661,7 @@ def avaliar_dataframe(
     """Avalia todas as linhas de um DataFrame e devolve uma cópia com as colunas novas.
 
     Colunas adicionadas (mesmos nomes do notebook): Pontos_RH_Obj, Pontos_Proj_Obj,
-    Pontos_Mkt_Obj, Pontos_Train_Obj (já com penalizações), Score_RH, Score_Projetos,
+    Pontos_RE_Obj, Pontos_Train_Obj (já com penalizações), Score_RH, Score_Projetos,
     Score_RE, Score_Training, Area_Sugerida, Analise_IA, Penalizacoes,
     Score_Valores_Liga e Fit_Valores ("Sim"/"Não").
     """
@@ -677,7 +677,7 @@ def avaliar_dataframe(
     saida = df.copy()
     saida["Pontos_RH_Obj"] = [r["pontos_objetivos"]["rh"] for r in resultados]
     saida["Pontos_Proj_Obj"] = [r["pontos_objetivos"]["projetos"] for r in resultados]
-    saida["Pontos_Mkt_Obj"] = [r["pontos_objetivos"]["RE"] for r in resultados]
+    saida["Pontos_RE_Obj"] = [r["pontos_objetivos"]["RE"] for r in resultados]
     saida["Pontos_Train_Obj"] = [r["pontos_objetivos"]["training"] for r in resultados]
     saida["Score_RH"] = [r["scores"]["rh"] for r in resultados]
     saida["Score_Projetos"] = [r["scores"]["projetos"] for r in resultados]
